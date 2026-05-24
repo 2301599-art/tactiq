@@ -1,0 +1,772 @@
+
+<style>
+  *{box-sizing:border-box;margin:0;padding:0}
+  :root{
+    --maroon-900:#2d0012;--maroon-800:#4a0020;--maroon-700:#6b0030;--maroon-600:#800038;
+    --gold-500:#e8a820;--gold-400:#f0bc40;--gold-300:#f5cc6a;--gold-100:#fdf0d0;
+  }
+  body{font-family:'DM Sans',system-ui,sans-serif;background:var(--color-background-tertiary)}
+  .app{display:flex;height:680px;border-radius:12px;overflow:hidden;border:0.5px solid var(--color-border-tertiary)}
+  .sidebar{width:220px;background:var(--maroon-900);display:flex;flex-direction:column;flex-shrink:0}
+  .sidebar-logo{padding:20px 16px 16px;border-bottom:1px solid rgba(255,255,255,0.08)}
+  .sidebar-logo-icon{width:36px;height:36px;border-radius:50%;background:linear-gradient(135deg,var(--gold-500),var(--gold-400));display:flex;align-items:center;justify-content:center;margin-bottom:8px;font-size:16px}
+  .sidebar-logo-title{color:white;font-size:13px;font-weight:500;line-height:1.3}
+  .sidebar-logo-sub{color:var(--gold-300);font-size:11px}
+  .sidebar-section{padding:16px 12px 8px;color:rgba(255,255,255,0.35);font-size:10px;text-transform:uppercase;letter-spacing:.08em;font-weight:500}
+  .nav-item{display:flex;align-items:center;gap:10px;padding:8px 12px;border-radius:8px;color:rgba(255,255,255,0.65);font-size:13px;cursor:pointer;transition:all .15s;margin:1px 8px;text-decoration:none}
+  .nav-item:hover{background:rgba(255,255,255,0.1);color:white}
+  .nav-item.active{background:rgba(245,204,106,0.2);color:var(--gold-300)}
+  .nav-item i{font-size:16px;width:18px}
+  .nav-badge{margin-left:auto;background:var(--maroon-600);color:white;font-size:10px;padding:2px 6px;border-radius:99px;font-weight:500}
+  .nav-badge.gold{background:var(--gold-500);color:var(--maroon-900)}
+  .sidebar-user{margin-top:auto;padding:12px;border-top:1px solid rgba(255,255,255,0.08);display:flex;align-items:center;gap:10px}
+  .user-avatar{width:32px;height:32px;border-radius:50%;background:linear-gradient(135deg,var(--maroon-600),var(--maroon-700));display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:500;color:white;flex-shrink:0}
+  .user-name{color:white;font-size:12px;font-weight:500}
+  .user-role{color:var(--gold-300);font-size:10px}
+  .main{flex:1;display:flex;flex-direction:column;overflow:hidden;background:var(--color-background-tertiary)}
+  .topbar{background:var(--color-background-primary);border-bottom:0.5px solid var(--color-border-tertiary);padding:0 20px;height:52px;display:flex;align-items:center;justify-content:space-between;flex-shrink:0}
+  .topbar-title{font-size:15px;font-weight:500;color:var(--color-text-primary)}
+  .topbar-sub{font-size:12px;color:var(--color-text-secondary)}
+  .topbar-actions{display:flex;align-items:center;gap:8px}
+  .icon-btn{width:32px;height:32px;border-radius:8px;border:0.5px solid var(--color-border-tertiary);background:var(--color-background-primary);display:flex;align-items:center;justify-content:center;cursor:pointer;color:var(--color-text-secondary);font-size:16px;transition:all .15s}
+  .icon-btn:hover{background:var(--color-background-secondary);color:var(--color-text-primary)}
+  .content{flex:1;overflow-y:auto;padding:20px}
+  .page{display:none}
+  .page.active{display:block}
+  .stats-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-bottom:20px}
+  .stat-card{background:var(--color-background-primary);border-radius:10px;border:0.5px solid var(--color-border-tertiary);padding:14px 16px}
+  .stat-label{font-size:11px;color:var(--color-text-secondary);text-transform:uppercase;letter-spacing:.06em;margin-bottom:6px}
+  .stat-value{font-size:22px;font-weight:500;color:var(--color-text-primary);line-height:1}
+  .stat-sub{font-size:11px;color:var(--color-text-secondary);margin-top:4px}
+  .stat-icon{float:right;width:36px;height:36px;border-radius:8px;display:flex;align-items:center;justify-content:center;font-size:18px}
+  .card{background:var(--color-background-primary);border-radius:10px;border:0.5px solid var(--color-border-tertiary)}
+  .card-header{padding:14px 16px;border-bottom:0.5px solid var(--color-border-tertiary);display:flex;align-items:center;justify-content:space-between}
+  .card-title{font-size:13px;font-weight:500;color:var(--color-text-primary)}
+  .card-body{padding:16px}
+  .grid2{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-bottom:14px}
+  .grid3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:14px;margin-bottom:14px}
+  .badge{display:inline-flex;align-items:center;padding:2px 8px;border-radius:99px;font-size:11px;font-weight:500;gap:4px}
+  .badge-draft{background:#f1f0f9;color:#534AB7}
+  .badge-submitted{background:#dbeafe;color:#1d4ed8}
+  .badge-review{background:#fef3c7;color:#92400e}
+  .badge-iqao{background:#ede9fe;color:#6d28d9}
+  .badge-approved{background:#dcfce7;color:#166534}
+  .badge-returned{background:#fee2e2;color:#991b1b}
+  .badge-ongoing{background:#fef3c7;color:#92400e}
+  .badge-done{background:#dcfce7;color:#166534}
+  .badge-not{background:#fee2e2;color:#991b1b}
+  .table{width:100%;border-collapse:collapse}
+  .table th{background:var(--maroon-900);color:var(--gold-300);padding:9px 12px;text-align:left;font-size:11px;font-weight:500;text-transform:uppercase;letter-spacing:.06em}
+  .table th:first-child{border-radius:8px 0 0 0}
+  .table th:last-child{border-radius:0 8px 0 0}
+  .table td{padding:10px 12px;border-bottom:0.5px solid var(--color-border-tertiary);font-size:12px;color:var(--color-text-secondary)}
+  .table tr:last-child td{border-bottom:none}
+  .table tr:hover td{background:var(--color-background-secondary)}
+  .doc-name{font-weight:500;color:var(--color-text-primary);font-size:12px}
+  .btn{display:inline-flex;align-items:center;gap:6px;padding:6px 14px;border-radius:7px;font-size:12px;font-weight:500;cursor:pointer;border:none;transition:all .15s}
+  .btn-primary{background:var(--maroon-700);color:white}
+  .btn-primary:hover{background:var(--maroon-600)}
+  .btn-gold{background:var(--gold-500);color:var(--maroon-900)}
+  .btn-outline{background:transparent;border:0.5px solid var(--color-border-secondary);color:var(--color-text-primary)}
+  .btn-outline:hover{background:var(--color-background-secondary)}
+  .btn-danger{background:#dc2626;color:white}
+  .input{width:100%;padding:8px 12px;border:0.5px solid var(--color-border-tertiary);border-radius:8px;font-size:13px;background:var(--color-background-primary);color:var(--color-text-primary);outline:none}
+  .input:focus{border-color:var(--maroon-600);box-shadow:0 0 0 2px rgba(107,0,48,0.12)}
+  .label{font-size:11px;font-weight:500;color:var(--color-text-secondary);display:block;margin-bottom:4px;text-transform:uppercase;letter-spacing:.05em}
+  .form-row{margin-bottom:12px}
+  .step-bar{display:flex;align-items:center;gap:0;margin-bottom:20px}
+  .step{flex:1;text-align:center;position:relative}
+  .step-dot{width:28px;height:28px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:500;margin:0 auto 4px;z-index:1;position:relative}
+  .step-dot.done{background:var(--maroon-700);color:white}
+  .step-dot.current{background:var(--gold-500);color:var(--maroon-900)}
+  .step-dot.pending{background:var(--color-background-secondary);color:var(--color-text-tertiary);border:0.5px solid var(--color-border-tertiary)}
+  .step-label{font-size:10px;color:var(--color-text-secondary)}
+  .step-label.current{color:var(--maroon-700);font-weight:500}
+  .step::before{content:'';position:absolute;top:14px;left:calc(-50% + 14px);right:calc(50% + 14px);height:2px;background:var(--color-border-tertiary);z-index:0}
+  .step:first-child::before{display:none}
+  .step.done-line::before{background:var(--maroon-700)}
+  .timeline{display:flex;flex-direction:column;gap:0}
+  .tl-item{display:flex;gap:12px;padding-bottom:16px;position:relative}
+  .tl-dot{width:28px;height:28px;border-radius:50%;flex-shrink:0;display:flex;align-items:center;justify-content:center;font-size:12px;z-index:1}
+  .tl-dot.maroon{background:var(--maroon-700);color:white}
+  .tl-dot.gold{background:var(--gold-500);color:var(--maroon-900)}
+  .tl-dot.gray{background:var(--color-background-secondary);color:var(--color-text-tertiary);border:0.5px solid var(--color-border-tertiary)}
+  .tl-line{position:absolute;left:13px;top:28px;bottom:0;width:2px;background:var(--color-border-tertiary)}
+  .tl-content{flex:1}
+  .tl-title{font-size:12px;font-weight:500;color:var(--color-text-primary)}
+  .tl-meta{font-size:11px;color:var(--color-text-secondary)}
+  .chart-bar-wrap{margin-bottom:8px}
+  .chart-label{font-size:11px;color:var(--color-text-secondary);margin-bottom:3px;display:flex;justify-content:space-between}
+  .chart-track{height:10px;background:var(--color-background-secondary);border-radius:99px;overflow:hidden}
+  .chart-fill{height:100%;border-radius:99px;transition:width .3s}
+  .pie-wrap{display:flex;align-items:center;gap:20px}
+  .pie-legend{display:flex;flex-direction:column;gap:6px}
+  .legend-item{display:flex;align-items:center;gap:8px;font-size:12px;color:var(--color-text-secondary)}
+  .legend-dot{width:10px;height:10px;border-radius:50%;flex-shrink:0}
+  .notif-item{display:flex;gap:10px;padding:10px 0;border-bottom:0.5px solid var(--color-border-tertiary)}
+  .notif-item:last-child{border-bottom:none}
+  .notif-icon{width:32px;height:32px;border-radius:8px;display:flex;align-items:center;justify-content:center;flex-shrink:0;font-size:15px}
+  .notif-text{font-size:12px;color:var(--color-text-primary);font-weight:500}
+  .notif-meta{font-size:11px;color:var(--color-text-secondary)}
+  .modal-wrap{display:none;position:absolute;inset:0;background:rgba(0,0,0,.45);z-index:20;align-items:center;justify-content:center;min-height:100%;border-radius:12px}
+  .modal-wrap.show{display:flex}
+  .modal{background:var(--color-background-primary);border-radius:12px;width:360px;border:0.5px solid var(--color-border-tertiary);overflow:hidden}
+  .modal-header{padding:14px 16px;border-bottom:0.5px solid var(--color-border-tertiary);display:flex;align-items:center;justify-content:space-between}
+  .modal-body{padding:16px}
+  .modal-footer{padding:12px 16px;border-top:0.5px solid var(--color-border-tertiary);display:flex;justify-content:flex-end;gap:8px}
+  .modal-icon{width:40px;height:40px;border-radius:10px;display:flex;align-items:center;justify-content:center;font-size:20px;margin-bottom:10px}
+  .login-wrap{display:flex;height:100%;background:var(--color-background-primary)}
+  .login-left{flex:1;background:var(--maroon-900);display:flex;flex-direction:column;align-items:center;justify-content:center;padding:32px;position:relative;overflow:hidden}
+  .login-right{width:300px;display:flex;flex-direction:column;justify-content:center;padding:32px}
+  .login-logo{width:60px;height:60px;border-radius:50%;background:linear-gradient(135deg,var(--gold-500),var(--gold-400));display:flex;align-items:center;justify-content:center;margin:0 auto 16px;font-size:26px}
+  .login-title{color:white;font-size:22px;font-weight:500;text-align:center;line-height:1.3;margin-bottom:8px}
+  .login-sub{color:rgba(255,255,255,.55);font-size:13px;text-align:center;line-height:1.6}
+  .login-feature{display:flex;align-items:center;gap:10px;margin-top:12px}
+  .login-feature i{color:var(--gold-300);font-size:16px}
+  .login-feature span{color:rgba(255,255,255,.75);font-size:12px}
+  .form-title{font-size:18px;font-weight:500;color:var(--color-text-primary);margin-bottom:4px}
+  .form-sub{font-size:12px;color:var(--color-text-secondary);margin-bottom:20px}
+  .demo-box{background:var(--gold-100);border-radius:8px;padding:10px;margin-top:14px;border:0.5px solid #fae0a0}
+  .demo-box-title{font-size:10px;font-weight:500;color:#7a5000;text-transform:uppercase;letter-spacing:.06em;margin-bottom:6px}
+  .demo-row{display:flex;justify-content:space-between;font-size:11px;color:#52525b;margin-bottom:2px}
+  .objective-row{padding:12px;border-bottom:0.5px solid var(--color-border-tertiary)}
+  .objective-row:last-child{border-bottom:none}
+  .obj-title{font-size:12px;font-weight:500;color:var(--color-text-primary)}
+  .obj-meta{font-size:11px;color:var(--color-text-secondary);margin-top:2px}
+  .obj-actions{display:flex;gap:6px;margin-top:8px}
+  .evidence-drop{border:1.5px dashed var(--color-border-secondary);border-radius:10px;padding:20px;text-align:center;color:var(--color-text-secondary);font-size:13px;cursor:pointer}
+  .evidence-drop i{font-size:28px;display:block;margin-bottom:8px;color:var(--color-text-tertiary)}
+  .file-item{display:flex;align-items:center;gap:10px;padding:8px;border-radius:8px;background:var(--color-background-secondary);margin-bottom:6px}
+  .file-item i{font-size:20px;color:var(--maroon-600)}
+  .file-name{font-size:12px;font-weight:500;color:var(--color-text-primary)}
+  .file-size{font-size:11px;color:var(--color-text-secondary)}
+  .audit-row{display:flex;gap:10px;padding:10px 0;border-bottom:0.5px solid var(--color-border-tertiary)}
+  .audit-row:last-child{border-bottom:none}
+  .audit-icon-wrap{width:30px;height:30px;border-radius:8px;display:flex;align-items:center;justify-content:center;font-size:14px;flex-shrink:0}
+  .tag-select{display:flex;gap:6px;flex-wrap:wrap;margin-top:6px}
+  .tag-btn{padding:4px 12px;border-radius:99px;font-size:11px;font-weight:500;cursor:pointer;border:0.5px solid var(--color-border-secondary);background:var(--color-background-secondary);color:var(--color-text-secondary);transition:all .15s}
+  .tag-btn.active-done{background:#dcfce7;color:#166534;border-color:#86efac}
+  .tag-btn.active-ongoing{background:#fef3c7;color:#92400e;border-color:#fde68a}
+  .tag-btn.active-not{background:#fee2e2;color:#991b1b;border-color:#fca5a5}
+</style>
+
+<div class="app" style="position:relative">
+
+  <div id="loginScreen" class="login-wrap" style="position:absolute;inset:0;z-index:30;border-radius:12px">
+    <div class="login-left">
+      <div style="position:absolute;inset:0;opacity:.06;background-image:repeating-linear-gradient(45deg,#f0bc40 0,#f0bc40 1px,transparent 0,transparent 50%);background-size:28px 28px"></div>
+      <div style="position:relative;text-align:center">
+        <div class="login-logo">🏛️</div>
+        <div class="login-title">Tactical Planning<br><span style="color:var(--gold-300)">Monitoring System</span></div>
+        <div class="login-sub">University Quality Management Office</div>
+        <div style="margin-top:24px;text-align:left">
+          <div class="login-feature"><i class="ti ti-clipboard-check" aria-hidden="true"></i><span>Digital document workflow & approvals</span></div>
+          <div class="login-feature"><i class="ti ti-chart-pie" aria-hidden="true"></i><span>Real-time analytics dashboards</span></div>
+          <div class="login-feature"><i class="ti ti-bell" aria-hidden="true"></i><span>Automated notifications & reminders</span></div>
+          <div class="login-feature"><i class="ti ti-shield-check" aria-hidden="true"></i><span>Complete audit trail & accountability</span></div>
+        </div>
+      </div>
+    </div>
+    <div class="login-right">
+      <div class="form-title">Welcome back</div>
+      <div class="form-sub">Sign in to your TPMS account</div>
+      <div class="form-row">
+        <label class="label">University Email</label>
+        <input class="input" type="email" id="loginEmail" placeholder="yourname@university.edu.ph" value="iqao@university.edu.ph">
+      </div>
+      <div class="form-row">
+        <label class="label">Password</label>
+        <input class="input" type="password" id="loginPass" placeholder="••••••••" value="Admin@IQAO2025">
+      </div>
+      <button class="btn btn-primary" style="width:100%;justify-content:center;padding:9px" onclick="doLogin()">
+        <i class="ti ti-login" aria-hidden="true"></i> Sign In
+      </button>
+      <div class="demo-box">
+        <div class="demo-box-title">Demo accounts</div>
+        <div class="demo-row" onclick="setDemo('iqao@university.edu.ph','iqao')" style="cursor:pointer"><span>IQAO Admin</span><span style="color:var(--maroon-700)">iqao@...</span></div>
+        <div class="demo-row" onclick="setDemo('president@university.edu.ph','president')" style="cursor:pointer"><span>President</span><span style="color:var(--maroon-700)">president@...</span></div>
+        <div class="demo-row" onclick="setDemo('dc.cict@university.edu.ph','division_chief')" style="cursor:pointer"><span>Division Chief</span><span style="color:var(--maroon-700)">dc.cict@...</span></div>
+        <div class="demo-row" onclick="setDemo('po.cict@university.edu.ph','process_owner')" style="cursor:pointer"><span>Process Owner</span><span style="color:var(--maroon-700)">po.cict@...</span></div>
+        <div style="font-size:10px;color:#71717a;margin-top:4px">Password: Admin@IQAO2025</div>
+      </div>
+    </div>
+  </div>
+
+  <nav class="sidebar">
+    <div class="sidebar-logo">
+      <div class="sidebar-logo-icon">🏛️</div>
+      <div class="sidebar-logo-title">TPMS</div>
+      <div class="sidebar-logo-sub">IQAO — Academic Year 2025–2026</div>
+    </div>
+
+    <div class="sidebar-section">Main</div>
+    <a class="nav-item active" onclick="showPage('dashboard',this)"><i class="ti ti-layout-dashboard" aria-hidden="true"></i> Dashboard<span class="nav-badge gold">3</span></a>
+    <a class="nav-item" onclick="showPage('documents',this)"><i class="ti ti-file-description" aria-hidden="true"></i> Documents<span class="nav-badge">12</span></a>
+    <a class="nav-item" onclick="showPage('objectives',this)"><i class="ti ti-target" aria-hidden="true"></i> Objectives</a>
+
+    <div class="sidebar-section">Monitoring</div>
+    <a class="nav-item" onclick="showPage('evidence',this)"><i class="ti ti-upload" aria-hidden="true"></i> Evidence</a>
+    <a class="nav-item" onclick="showPage('analytics',this)"><i class="ti ti-chart-pie" aria-hidden="true"></i> Analytics</a>
+    <a class="nav-item" onclick="showPage('audit',this)"><i class="ti ti-history" aria-hidden="true"></i> Audit Log</a>
+
+    <div class="sidebar-section">Management</div>
+    <a class="nav-item" onclick="showPage('users',this)"><i class="ti ti-users" aria-hidden="true"></i> Users</a>
+    <a class="nav-item" onclick="showPage('notifications',this)"><i class="ti ti-bell" aria-hidden="true"></i> Notifications<span class="nav-badge">5</span></a>
+    <a class="nav-item" onclick="showPage('settings',this)"><i class="ti ti-settings" aria-hidden="true"></i> Settings</a>
+
+    <div class="sidebar-user">
+      <div class="user-avatar">IA</div>
+      <div>
+        <div class="user-name">IQAO Administrator</div>
+        <div class="user-role">Super Admin</div>
+      </div>
+      <i class="ti ti-logout" style="margin-left:auto;color:rgba(255,255,255,.4);cursor:pointer;font-size:15px" onclick="showLogin()" aria-label="Logout"></i>
+    </div>
+  </nav>
+
+  <div class="main">
+    <div class="topbar">
+      <div>
+        <div class="topbar-title" id="pageTitle">Dashboard</div>
+        <div class="topbar-sub" id="pageSub">Overview — Academic Year 2025–2026</div>
+      </div>
+      <div class="topbar-actions">
+        <div class="icon-btn" onclick="showModal('notifModal')" title="Notifications"><i class="ti ti-bell" aria-hidden="true"></i></div>
+        <div class="icon-btn" title="Search"><i class="ti ti-search" aria-hidden="true"></i></div>
+        <button class="btn btn-primary" onclick="showModal('newDocModal')"><i class="ti ti-plus" aria-hidden="true"></i> New Document</button>
+      </div>
+    </div>
+
+    <div class="content">
+
+      <div id="page-dashboard" class="page active">
+        <div class="stats-grid">
+          <div class="stat-card">
+            <div class="stat-icon" style="background:#fdf0d0"><i class="ti ti-file-description" style="color:var(--gold-600);font-size:20px" aria-hidden="true"></i></div>
+            <div class="stat-label">Total Documents</div>
+            <div class="stat-value">48</div>
+            <div class="stat-sub">+6 this month</div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-icon" style="background:#dcfce7"><i class="ti ti-check" style="color:#16a34a;font-size:20px" aria-hidden="true"></i></div>
+            <div class="stat-label">Approved</div>
+            <div class="stat-value">31</div>
+            <div class="stat-sub">64.6% of total</div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-icon" style="background:#fef3c7"><i class="ti ti-clock" style="color:#d97706;font-size:20px" aria-hidden="true"></i></div>
+            <div class="stat-label">Under Review</div>
+            <div class="stat-value">11</div>
+            <div class="stat-sub">Needs attention</div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-icon" style="background:#fee2e2"><i class="ti ti-arrow-back" style="color:#dc2626;font-size:20px" aria-hidden="true"></i></div>
+            <div class="stat-label">Returned</div>
+            <div class="stat-value">6</div>
+            <div class="stat-sub">For revision</div>
+          </div>
+        </div>
+
+        <div class="grid2">
+          <div class="card">
+            <div class="card-header">
+              <span class="card-title"><i class="ti ti-file-description" aria-hidden="true"></i> Recent Documents</span>
+              <span class="badge badge-review">3 pending</span>
+            </div>
+            <div class="card-body" style="padding:0">
+              <table class="table">
+                <thead><tr><th>Document</th><th>Dept</th><th>Status</th><th></th></tr></thead>
+                <tbody>
+                  <tr><td><div class="doc-name">CS Dept Quality Objectives</div><div style="font-size:10px;color:var(--color-text-secondary)">CICT — AY 2025-26</div></td><td>CICT</td><td><span class="badge badge-iqao">IQAO Review</span></td><td><button class="btn btn-primary" style="font-size:11px;padding:4px 10px" onclick="showModal('reviewModal')">Review</button></td></tr>
+                  <tr><td><div class="doc-name">Nursing Quality Plan</div><div style="font-size:10px;color:var(--color-text-secondary)">CAS — AY 2025-26</div></td><td>CAS</td><td><span class="badge badge-review">DC Review</span></td><td><button class="btn btn-outline" style="font-size:11px;padding:4px 10px">View</button></td></tr>
+                  <tr><td><div class="doc-name">Engineering Objectives</div><div style="font-size:10px;color:var(--color-text-secondary)">COE — AY 2025-26</div></td><td>COE</td><td><span class="badge badge-approved">Approved</span></td><td><button class="btn btn-outline" style="font-size:11px;padding:4px 10px">View</button></td></tr>
+                  <tr><td><div class="doc-name">Business Admin Plan</div><div style="font-size:10px;color:var(--color-text-secondary)">CBA — AY 2025-26</div></td><td>CBA</td><td><span class="badge badge-returned">Returned</span></td><td><button class="btn btn-outline" style="font-size:11px;padding:4px 10px">View</button></td></tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+
+          <div class="card">
+            <div class="card-header"><span class="card-title"><i class="ti ti-chart-pie" aria-hidden="true"></i> Objective Status</span><span style="font-size:11px;color:var(--color-text-secondary)">University-wide</span></div>
+            <div class="card-body">
+              <div class="pie-wrap">
+                <svg width="90" height="90" viewBox="0 0 36 36" role="img" aria-label="Pie chart of objective statuses">
+                  <circle cx="18" cy="18" r="14" fill="none" stroke="#dcfce7" stroke-width="8"/>
+                  <circle cx="18" cy="18" r="14" fill="none" stroke="#16a34a" stroke-width="8" stroke-dasharray="42 46" stroke-dashoffset="11" transform="rotate(-90 18 18)"/>
+                  <circle cx="18" cy="18" r="14" fill="none" stroke="#fef3c7" stroke-width="8" stroke-dasharray="25 63" stroke-dashoffset="-31" transform="rotate(-90 18 18)"/>
+                  <circle cx="18" cy="18" r="14" fill="none" stroke="#f59e0b" stroke-width="8" stroke-dasharray="20 68" stroke-dashoffset="-56" transform="rotate(-90 18 18)"/>
+                  <circle cx="18" cy="18" r="14" fill="none" stroke="#fee2e2" stroke-width="8" stroke-dasharray="1 87" stroke-dashoffset="-76" transform="rotate(-90 18 18)"/>
+                  <text x="18" y="21" text-anchor="middle" font-size="7" font-weight="500" fill="var(--color-text-primary)">152</text>
+                </svg>
+                <div class="pie-legend">
+                  <div class="legend-item"><div class="legend-dot" style="background:#16a34a"></div><span>Accomplished — <strong>82</strong></span></div>
+                  <div class="legend-item"><div class="legend-dot" style="background:#f59e0b"></div><span>On-going — <strong>48</strong></span></div>
+                  <div class="legend-item"><div class="legend-dot" style="background:#dc2626"></div><span>Not Accomplished — <strong>22</strong></span></div>
+                </div>
+              </div>
+              <div style="margin-top:14px">
+                <div class="chart-bar-wrap">
+                  <div class="chart-label"><span>CICT</span><span>87%</span></div>
+                  <div class="chart-track"><div class="chart-fill" style="width:87%;background:var(--maroon-700)"></div></div>
+                </div>
+                <div class="chart-bar-wrap">
+                  <div class="chart-label"><span>CAS</span><span>72%</span></div>
+                  <div class="chart-track"><div class="chart-fill" style="width:72%;background:var(--maroon-700)"></div></div>
+                </div>
+                <div class="chart-bar-wrap">
+                  <div class="chart-label"><span>COE</span><span>65%</span></div>
+                  <div class="chart-track"><div class="chart-fill" style="width:65%;background:var(--gold-500)"></div></div>
+                </div>
+                <div class="chart-bar-wrap">
+                  <div class="chart-label"><span>CBA</span><span>58%</span></div>
+                  <div class="chart-track"><div class="chart-fill" style="width:58%;background:var(--gold-500)"></div></div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-header"><span class="card-title"><i class="ti ti-bell" aria-hidden="true"></i> Recent Notifications</span></div>
+          <div class="card-body" style="padding:8px 16px">
+            <div class="notif-item">
+              <div class="notif-icon" style="background:#fdf0d0"><i class="ti ti-file-check" style="color:var(--gold-600)" aria-hidden="true"></i></div>
+              <div><div class="notif-text">CS Dept Quality Objectives forwarded for your review</div><div class="notif-meta">From: Juan dela Cruz · 2 hours ago</div></div>
+            </div>
+            <div class="notif-item">
+              <div class="notif-icon" style="background:#dcfce7"><i class="ti ti-check" style="color:#16a34a" aria-hidden="true"></i></div>
+              <div><div class="notif-text">Engineering Objectives signed by the President</div><div class="notif-meta">System · 5 hours ago</div></div>
+            </div>
+            <div class="notif-item">
+              <div class="notif-icon" style="background:#fee2e2"><i class="ti ti-alert-circle" style="color:#dc2626" aria-hidden="true"></i></div>
+              <div><div class="notif-text">Deadline reminder: Evidence upload due in 3 days</div><div class="notif-meta">System · Yesterday</div></div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div id="page-documents" class="page">
+        <div style="display:flex;gap:10px;margin-bottom:16px">
+          <input class="input" style="max-width:220px" placeholder="Search documents…">
+          <select class="input" style="width:auto;padding-right:28px">
+            <option>All Statuses</option><option>Draft</option><option>Submitted</option><option>DC Review</option><option>IQAO Review</option><option>President Review</option><option>Approved</option><option>Returned</option>
+          </select>
+          <select class="input" style="width:auto;padding-right:28px">
+            <option>All Departments</option><option>CICT</option><option>CAS</option><option>COE</option><option>CBA</option>
+          </select>
+          <button class="btn btn-primary" onclick="showModal('newDocModal')"><i class="ti ti-plus" aria-hidden="true"></i> New</button>
+        </div>
+        <div class="card">
+          <div class="card-body" style="padding:0">
+            <table class="table">
+              <thead><tr><th>#</th><th>Document Title</th><th>Department</th><th>Academic Year</th><th>Status</th><th>Last Updated</th><th>Actions</th></tr></thead>
+              <tbody>
+                <tr><td>001</td><td><div class="doc-name">CS Dept Quality Objectives</div></td><td>CICT</td><td>2025–2026</td><td><span class="badge badge-iqao">IQAO Review</span></td><td>May 22, 2026</td><td><button class="btn btn-primary" style="font-size:11px;padding:4px 10px" onclick="showModal('reviewModal')">Review</button></td></tr>
+                <tr><td>002</td><td><div class="doc-name">Nursing Quality Plan</div></td><td>CAS</td><td>2025–2026</td><td><span class="badge badge-review">DC Review</span></td><td>May 21, 2026</td><td><button class="btn btn-outline" style="font-size:11px;padding:4px 10px">View</button></td></tr>
+                <tr><td>003</td><td><div class="doc-name">Engineering Objectives</div></td><td>COE</td><td>2025–2026</td><td><span class="badge badge-approved">Approved ✓</span></td><td>May 20, 2026</td><td><button class="btn btn-outline" style="font-size:11px;padding:4px 10px">View</button></td></tr>
+                <tr><td>004</td><td><div class="doc-name">Business Admin Plan</div></td><td>CBA</td><td>2025–2026</td><td><span class="badge badge-returned">Returned</span></td><td>May 18, 2026</td><td><button class="btn btn-outline" style="font-size:11px;padding:4px 10px">View</button></td></tr>
+                <tr><td>005</td><td><div class="doc-name">Education Dept Objectives</div></td><td>COED</td><td>2025–2026</td><td><span class="badge badge-draft">Draft</span></td><td>May 17, 2026</td><td><button class="btn btn-outline" style="font-size:11px;padding:4px 10px">Edit</button></td></tr>
+                <tr><td>006</td><td><div class="doc-name">Architecture Tactical Plan</div></td><td>CAF</td><td>2025–2026</td><td><span class="badge badge-submitted">Submitted</span></td><td>May 16, 2026</td><td><button class="btn btn-outline" style="font-size:11px;padding:4px 10px">View</button></td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+
+      <div id="page-objectives" class="page">
+        <div class="grid2" style="margin-bottom:16px">
+          <div class="card">
+            <div class="card-header"><span class="card-title">CS Dept Quality Objectives — AY 2025–2026</span><span class="badge badge-iqao">IQAO Review</span></div>
+            <div style="padding:0">
+              <div class="step-bar" style="padding:16px">
+                <div class="step done-line"><div class="step-dot done"><i class="ti ti-check" aria-hidden="true"></i></div><div class="step-label">Created</div></div>
+                <div class="step done-line"><div class="step-dot done"><i class="ti ti-check" aria-hidden="true"></i></div><div class="step-label">Submitted</div></div>
+                <div class="step done-line"><div class="step-dot done"><i class="ti ti-check" aria-hidden="true"></i></div><div class="step-label">DC Review</div></div>
+                <div class="step"><div class="step-dot current">4</div><div class="step-label current">IQAO</div></div>
+                <div class="step"><div class="step-dot pending">5</div><div class="step-label">President</div></div>
+              </div>
+            </div>
+          </div>
+          <div class="card">
+            <div class="card-header"><span class="card-title">Document Info</span></div>
+            <div class="card-body" style="font-size:12px">
+              <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px">
+                <div><div class="label">Department</div><div>Computer Science</div></div>
+                <div><div class="label">Division</div><div>CICT</div></div>
+                <div><div class="label">Process Owner</div><div>Juan dela Cruz</div></div>
+                <div><div class="label">Academic Year</div><div>2025–2026</div></div>
+              </div>
+              <div style="display:flex;gap:8px;margin-top:12px">
+                <button class="btn btn-primary" onclick="showModal('forwardModal')"><i class="ti ti-send" aria-hidden="true"></i> Forward to President</button>
+                <button class="btn btn-danger" onclick="showModal('returnModal')"><i class="ti ti-arrow-back" aria-hidden="true"></i> Return</button>
+              </div>
+            </div>
+          </div>
+        </div>
+        <div class="card">
+          <div class="card-header"><span class="card-title">Quality Objectives (4)</span><button class="btn btn-outline" style="font-size:11px;padding:4px 10px"><i class="ti ti-plus" aria-hidden="true"></i> Add Objective</button></div>
+          <div>
+            <div class="objective-row">
+              <div style="display:flex;justify-content:space-between;align-items:flex-start">
+                <div class="obj-title">Achieve 90% passing rate in board examinations</div>
+                <div>
+                  <div class="tag-select">
+                    <button class="tag-btn active-done" onclick="cycleTag(this,'done')">Accomplished</button>
+                    <button class="tag-btn" onclick="cycleTag(this,'ongoing')">On-going</button>
+                    <button class="tag-btn" onclick="cycleTag(this,'not')">Not Accomplished</button>
+                  </div>
+                </div>
+              </div>
+              <div class="obj-meta">Success Indicator: Board exam passing rate ≥ 90% · Budget: ₱50,000</div>
+            </div>
+            <div class="objective-row">
+              <div style="display:flex;justify-content:space-between;align-items:flex-start">
+                <div class="obj-title">Increase research publications to 15 per year</div>
+                <div>
+                  <div class="tag-select">
+                    <button class="tag-btn" onclick="cycleTag(this,'done')">Accomplished</button>
+                    <button class="tag-btn active-ongoing" onclick="cycleTag(this,'ongoing')">On-going</button>
+                    <button class="tag-btn" onclick="cycleTag(this,'not')">Not Accomplished</button>
+                  </div>
+                </div>
+              </div>
+              <div class="obj-meta">Success Indicator: 15 published research papers · Budget: ₱120,000</div>
+            </div>
+            <div class="objective-row">
+              <div style="display:flex;justify-content:space-between;align-items:flex-start">
+                <div class="obj-title">Conduct 3 industry-partnered training programs</div>
+                <div>
+                  <div class="tag-select">
+                    <button class="tag-btn active-done" onclick="cycleTag(this,'done')">Accomplished</button>
+                    <button class="tag-btn" onclick="cycleTag(this,'ongoing')">On-going</button>
+                    <button class="tag-btn" onclick="cycleTag(this,'not')">Not Accomplished</button>
+                  </div>
+                </div>
+              </div>
+              <div class="obj-meta">Success Indicator: 3 signed MOA with industry partners · Budget: ₱80,000</div>
+            </div>
+            <div class="objective-row">
+              <div style="display:flex;justify-content:space-between;align-items:flex-start">
+                <div class="obj-title">Implement updated OBE-aligned curriculum</div>
+                <div>
+                  <div class="tag-select">
+                    <button class="tag-btn" onclick="cycleTag(this,'done')">Accomplished</button>
+                    <button class="tag-btn" onclick="cycleTag(this,'ongoing')">On-going</button>
+                    <button class="tag-btn active-not" onclick="cycleTag(this,'not')">Not Accomplished</button>
+                  </div>
+                </div>
+              </div>
+              <div class="obj-meta">Success Indicator: Approved curriculum documents · Budget: ₱30,000</div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div id="page-evidence" class="page">
+        <div class="grid2">
+          <div class="card">
+            <div class="card-header"><span class="card-title">Upload Evidence</span></div>
+            <div class="card-body">
+              <div class="form-row">
+                <label class="label">Select Objective</label>
+                <select class="input">
+                  <option>Achieve 90% passing rate in board exams</option>
+                  <option>Increase research publications</option>
+                  <option>Conduct industry-partnered trainings</option>
+                </select>
+              </div>
+              <div class="evidence-drop" onclick="showModal('uploadModal')">
+                <i class="ti ti-cloud-upload" aria-hidden="true"></i>
+                <div>Drop files here or click to browse</div>
+                <div style="font-size:11px;margin-top:4px">PDF, Images, Videos accepted</div>
+              </div>
+              <div style="margin-top:14px">
+                <div class="file-item"><i class="ti ti-file-type-pdf" aria-hidden="true"></i><div><div class="file-name">Board_Exam_Results_2026.pdf</div><div class="file-size">2.4 MB · Uploaded May 22</div></div><i class="ti ti-trash" style="margin-left:auto;color:#dc2626;cursor:pointer;font-size:16px" aria-label="Delete"></i></div>
+                <div class="file-item"><i class="ti ti-photo" aria-hidden="true"></i><div><div class="file-name">Certificate_of_Achievement.jpg</div><div class="file-size">850 KB · Uploaded May 21</div></div><i class="ti ti-trash" style="margin-left:auto;color:#dc2626;cursor:pointer;font-size:16px" aria-label="Delete"></i></div>
+                <div class="file-item"><i class="ti ti-file" aria-hidden="true"></i><div><div class="file-name">Documentation_Report.docx</div><div class="file-size">1.1 MB · Uploaded May 20</div></div><i class="ti ti-trash" style="margin-left:auto;color:#dc2626;cursor:pointer;font-size:16px" aria-label="Delete"></i></div>
+              </div>
+            </div>
+          </div>
+          <div class="card">
+            <div class="card-header"><span class="card-title">Evidence Summary</span></div>
+            <div class="card-body">
+              <div class="stats-grid" style="grid-template-columns:1fr 1fr;margin-bottom:14px">
+                <div class="stat-card"><div class="stat-label">Total Files</div><div class="stat-value">24</div></div>
+                <div class="stat-card"><div class="stat-label">Total Size</div><div class="stat-value">48MB</div></div>
+              </div>
+              <div style="font-size:12px;font-weight:500;color:var(--color-text-primary);margin-bottom:8px">By Objective</div>
+              <div class="chart-bar-wrap"><div class="chart-label"><span>Board Exam Results</span><span>8 files</span></div><div class="chart-track"><div class="chart-fill" style="width:80%;background:var(--maroon-700)"></div></div></div>
+              <div class="chart-bar-wrap"><div class="chart-label"><span>Research Publications</span><span>6 files</span></div><div class="chart-track"><div class="chart-fill" style="width:60%;background:var(--maroon-700)"></div></div></div>
+              <div class="chart-bar-wrap"><div class="chart-label"><span>Industry Training</span><span>10 files</span></div><div class="chart-track"><div class="chart-fill" style="width:100%;background:var(--gold-500)"></div></div></div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div id="page-analytics" class="page">
+        <div class="stats-grid" style="margin-bottom:16px">
+          <div class="stat-card"><div class="stat-label">Total Objectives</div><div class="stat-value">152</div><div class="stat-sub">Across 12 depts</div></div>
+          <div class="stat-card"><div class="stat-label">Accomplished</div><div class="stat-value" style="color:#16a34a">82</div><div class="stat-sub">53.9%</div></div>
+          <div class="stat-card"><div class="stat-label">On-going</div><div class="stat-value" style="color:#d97706">48</div><div class="stat-sub">31.6%</div></div>
+          <div class="stat-card"><div class="stat-label">Not Accomplished</div><div class="stat-value" style="color:#dc2626">22</div><div class="stat-sub">14.5%</div></div>
+        </div>
+        <div class="grid2">
+          <div class="card">
+            <div class="card-header"><span class="card-title">University-wide Progress</span></div>
+            <div class="card-body">
+              <div style="text-align:center;margin-bottom:16px">
+                <svg width="140" height="140" viewBox="0 0 36 36" role="img" aria-label="Progress donut chart showing 54% accomplished">
+                  <circle cx="18" cy="18" r="14" fill="none" stroke="var(--color-background-secondary)" stroke-width="6"/>
+                  <circle cx="18" cy="18" r="14" fill="none" stroke="#16a34a" stroke-width="6" stroke-dasharray="47 41" stroke-dashoffset="11" transform="rotate(-90 18 18)"/>
+                  <circle cx="18" cy="18" r="14" fill="none" stroke="#f59e0b" stroke-width="6" stroke-dasharray="28 60" stroke-dashoffset="-36" transform="rotate(-90 18 18)"/>
+                  <circle cx="18" cy="18" r="14" fill="none" stroke="#dc2626" stroke-width="6" stroke-dasharray="13 75" stroke-dashoffset="-64" transform="rotate(-90 18 18)"/>
+                  <text x="18" y="17" text-anchor="middle" font-size="6" font-weight="500" fill="var(--color-text-primary)">54%</text>
+                  <text x="18" y="22" text-anchor="middle" font-size="4" fill="var(--color-text-secondary)">Done</text>
+                </svg>
+              </div>
+              <div style="display:flex;flex-direction:column;gap:6px">
+                <div class="legend-item"><div class="legend-dot" style="background:#16a34a"></div><span>Accomplished — 82 (53.9%)</span></div>
+                <div class="legend-item"><div class="legend-dot" style="background:#f59e0b"></div><span>On-going — 48 (31.6%)</span></div>
+                <div class="legend-item"><div class="legend-dot" style="background:#dc2626"></div><span>Not Accomplished — 22 (14.5%)</span></div>
+              </div>
+            </div>
+          </div>
+          <div class="card">
+            <div class="card-header"><span class="card-title">By Department</span></div>
+            <div class="card-body">
+              <div class="chart-bar-wrap"><div class="chart-label"><span>Computer Science</span><span>87%</span></div><div class="chart-track"><div class="chart-fill" style="width:87%;background:var(--maroon-700)"></div></div></div>
+              <div class="chart-bar-wrap"><div class="chart-label"><span>Nursing</span><span>72%</span></div><div class="chart-track"><div class="chart-fill" style="width:72%;background:var(--maroon-700)"></div></div></div>
+              <div class="chart-bar-wrap"><div class="chart-label"><span>Civil Engineering</span><span>65%</span></div><div class="chart-track"><div class="chart-fill" style="width:65%;background:var(--gold-500)"></div></div></div>
+              <div class="chart-bar-wrap"><div class="chart-label"><span>Business Admin</span><span>58%</span></div><div class="chart-track"><div class="chart-fill" style="width:58%;background:var(--gold-500)"></div></div></div>
+              <div class="chart-bar-wrap"><div class="chart-label"><span>Education</span><span>44%</span></div><div class="chart-track"><div class="chart-fill" style="width:44%;background:#dc2626"></div></div></div>
+              <div class="chart-bar-wrap"><div class="chart-label"><span>Architecture</span><span>38%</span></div><div class="chart-track"><div class="chart-fill" style="width:38%;background:#dc2626"></div></div></div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div id="page-audit" class="page">
+        <div class="card">
+          <div class="card-header"><span class="card-title">Audit Trail — CS Dept Quality Objectives</span><span class="badge badge-draft">Read-only</span></div>
+          <div class="card-body" style="padding:8px 16px">
+            <div class="audit-row">
+              <div class="audit-icon-wrap" style="background:#dcfce7"><i class="ti ti-file-check" style="color:#16a34a;font-size:14px" aria-hidden="true"></i></div>
+              <div><div class="tl-title">Document forwarded to Office of the President</div><div class="tl-meta">IQAO Administrator · May 23, 2026, 9:14 AM</div></div>
+            </div>
+            <div class="audit-row">
+              <div class="audit-icon-wrap" style="background:#ede9fe"><i class="ti ti-edit" style="color:#6d28d9;font-size:14px" aria-hidden="true"></i></div>
+              <div><div class="tl-title">Document edited — revised Objective 3 timeline</div><div class="tl-meta">IQAO Administrator · May 23, 2026, 9:10 AM</div></div>
+            </div>
+            <div class="audit-row">
+              <div class="audit-icon-wrap" style="background:#fef3c7"><i class="ti ti-send" style="color:#d97706;font-size:14px" aria-hidden="true"></i></div>
+              <div><div class="tl-title">Document forwarded to IQAO for final review</div><div class="tl-meta">CICT Division Chief · May 22, 2026, 4:30 PM</div></div>
+            </div>
+            <div class="audit-row">
+              <div class="audit-icon-wrap" style="background:#dbeafe"><i class="ti ti-message" style="color:#1d4ed8;font-size:14px" aria-hidden="true"></i></div>
+              <div><div class="tl-title">Comment added — "Please revise budget allocation for Q3"</div><div class="tl-meta">CICT Division Chief · May 22, 2026, 4:25 PM</div></div>
+            </div>
+            <div class="audit-row">
+              <div class="audit-icon-wrap" style="background:#fef3c7"><i class="ti ti-send" style="color:#d97706;font-size:14px" aria-hidden="true"></i></div>
+              <div><div class="tl-title">Document submitted to Division Chief</div><div class="tl-meta">Juan dela Cruz (Process Owner) · May 21, 2026, 10:00 AM</div></div>
+            </div>
+            <div class="audit-row">
+              <div class="audit-icon-wrap" style="background:#f1f0f9"><i class="ti ti-plus" style="color:#534AB7;font-size:14px" aria-hidden="true"></i></div>
+              <div><div class="tl-title">Document created as draft</div><div class="tl-meta">Juan dela Cruz (Process Owner) · May 15, 2026, 8:00 AM</div></div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div id="page-users" class="page">
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:16px">
+          <input class="input" style="max-width:240px" placeholder="Search users…">
+          <button class="btn btn-primary" onclick="showModal('newUserModal')"><i class="ti ti-user-plus" aria-hidden="true"></i> Add User</button>
+        </div>
+        <div class="card">
+          <div class="card-body" style="padding:0">
+            <table class="table">
+              <thead><tr><th>Name</th><th>Email</th><th>Role</th><th>Department</th><th>Status</th><th>Actions</th></tr></thead>
+              <tbody>
+                <tr><td><div class="doc-name">IQAO Administrator</div></td><td style="font-size:11px">iqao@university.edu.ph</td><td><span class="badge" style="background:#fdf0d0;color:var(--gold-800)">IQAO</span></td><td>IQAO Office</td><td><span class="badge badge-approved">Active</span></td><td><button class="btn btn-outline" style="font-size:11px;padding:4px 10px">Edit</button></td></tr>
+                <tr><td><div class="doc-name">University President</div></td><td style="font-size:11px">president@university.edu.ph</td><td><span class="badge" style="background:#fee2e2;color:#991b1b">President</span></td><td>Office of the President</td><td><span class="badge badge-approved">Active</span></td><td><button class="btn btn-outline" style="font-size:11px;padding:4px 10px">Edit</button></td></tr>
+                <tr><td><div class="doc-name">CICT Division Chief</div></td><td style="font-size:11px">dc.cict@university.edu.ph</td><td><span class="badge badge-review">DC</span></td><td>CICT</td><td><span class="badge badge-approved">Active</span></td><td><button class="btn btn-outline" style="font-size:11px;padding:4px 10px">Edit</button></td></tr>
+                <tr><td><div class="doc-name">Juan dela Cruz</div></td><td style="font-size:11px">po.cict@university.edu.ph</td><td><span class="badge badge-submitted">PO</span></td><td>Computer Science</td><td><span class="badge badge-approved">Active</span></td><td><button class="btn btn-outline" style="font-size:11px;padding:4px 10px">Edit</button></td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+
+      <div id="page-notifications" class="page">
+        <div class="card">
+          <div class="card-header"><span class="card-title">All Notifications</span><button class="btn btn-outline" style="font-size:11px;padding:4px 10px">Mark all read</button></div>
+          <div class="card-body" style="padding:8px 16px">
+            <div class="notif-item"><div class="notif-icon" style="background:#fdf0d0"><i class="ti ti-file-check" style="color:var(--gold-600)" aria-hidden="true"></i></div><div><div class="notif-text">CS Dept Quality Objectives forwarded for your review</div><div class="notif-meta">From: Juan dela Cruz · 2 hours ago · <strong>Unread</strong></div></div></div>
+            <div class="notif-item"><div class="notif-icon" style="background:#dcfce7"><i class="ti ti-check" style="color:#16a34a" aria-hidden="true"></i></div><div><div class="notif-text">Engineering Objectives signed by the President</div><div class="notif-meta">System · 5 hours ago</div></div></div>
+            <div class="notif-item"><div class="notif-icon" style="background:#fee2e2"><i class="ti ti-alert-circle" style="color:#dc2626" aria-hidden="true"></i></div><div><div class="notif-text">Deadline reminder: Evidence upload due in 3 days</div><div class="notif-meta">System · Yesterday</div></div></div>
+            <div class="notif-item"><div class="notif-icon" style="background:#ede9fe"><i class="ti ti-arrow-back" style="color:#6d28d9" aria-hidden="true"></i></div><div><div class="notif-text">Business Admin Plan returned for revision</div><div class="notif-meta">CICT Division Chief · 2 days ago</div></div></div>
+            <div class="notif-item"><div class="notif-icon" style="background:#dbeafe"><i class="ti ti-send" style="color:#1d4ed8" aria-hidden="true"></i></div><div><div class="notif-text">Architecture Tactical Plan submitted for DC review</div><div class="notif-meta">Maria Santos · 3 days ago</div></div></div>
+          </div>
+        </div>
+      </div>
+
+      <div id="page-settings" class="page">
+        <div class="grid2">
+          <div class="card">
+            <div class="card-header"><span class="card-title">Academic Year Deadlines</span></div>
+            <div class="card-body">
+              <div class="form-row"><label class="label">Academic Year</label><input class="input" value="2025–2026"></div>
+              <div class="form-row"><label class="label">Objective Setting Deadline</label><input class="input" type="date" value="2025-09-30"></div>
+              <div class="form-row"><label class="label">Evidence Upload Deadline</label><input class="input" type="date" value="2026-04-30"></div>
+              <div class="form-row"><label class="label">Final Evaluation Deadline</label><input class="input" type="date" value="2026-05-31"></div>
+              <button class="btn btn-primary"><i class="ti ti-device-floppy" aria-hidden="true"></i> Save Deadlines</button>
+            </div>
+          </div>
+          <div class="card">
+            <div class="card-header"><span class="card-title">Email Notifications</span></div>
+            <div class="card-body" style="font-size:13px">
+              <div style="display:flex;flex-direction:column;gap:10px">
+                <label style="display:flex;align-items:center;gap:10px;cursor:pointer"><input type="checkbox" checked> Send notification on document submission</label>
+                <label style="display:flex;align-items:center;gap:10px;cursor:pointer"><input type="checkbox" checked> Send notification on document approval</label>
+                <label style="display:flex;align-items:center;gap:10px;cursor:pointer"><input type="checkbox" checked> Send notification on document return</label>
+                <label style="display:flex;align-items:center;gap:10px;cursor:pointer"><input type="checkbox" checked> 7-day deadline reminders</label>
+                <label style="display:flex;align-items:center;gap:10px;cursor:pointer"><input type="checkbox" checked> 3-day deadline reminders</label>
+                <label style="display:flex;align-items:center;gap:10px;cursor:pointer"><input type="checkbox" checked> 1-day deadline reminders</label>
+              </div>
+              <button class="btn btn-primary" style="margin-top:14px"><i class="ti ti-device-floppy" aria-hidden="true"></i> Save Settings</button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+    </div>
+  </div>
+
+  <div id="newDocModal" class="modal-wrap" style="min-height:680px">
+    <div class="modal">
+      <div class="modal-header"><span style="font-size:14px;font-weight:500;color:var(--color-text-primary)">New Document</span><i class="ti ti-x" style="cursor:pointer;font-size:18px;color:var(--color-text-secondary)" onclick="closeModal('newDocModal')" aria-label="Close"></i></div>
+      <div class="modal-body">
+        <div class="form-row"><label class="label">Document Title</label><input class="input" placeholder="e.g. CS Dept Quality Objectives AY 2025-26"></div>
+        <div class="form-row"><label class="label">Department</label><input class="input" placeholder="Department name"></div>
+        <div class="form-row"><label class="label">Academic Year</label><select class="input"><option>2025–2026</option><option>2026–2027</option></select></div>
+        <div class="form-row"><label class="label">Division</label><select class="input"><option>CICT</option><option>CAS</option><option>COE</option><option>CBA</option></select></div>
+      </div>
+      <div class="modal-footer"><button class="btn btn-outline" onclick="closeModal('newDocModal')">Cancel</button><button class="btn btn-primary" onclick="closeModal('newDocModal')"><i class="ti ti-plus" aria-hidden="true"></i> Create Document</button></div>
+    </div>
+  </div>
+
+  <div id="reviewModal" class="modal-wrap" style="min-height:680px">
+    <div class="modal">
+      <div class="modal-header"><span style="font-size:14px;font-weight:500;color:var(--color-text-primary)">IQAO Review</span><i class="ti ti-x" style="cursor:pointer;font-size:18px;color:var(--color-text-secondary)" onclick="closeModal('reviewModal')" aria-label="Close"></i></div>
+      <div class="modal-body">
+        <div class="modal-icon" style="background:#fdf0d0"><i class="ti ti-file-check" style="color:var(--gold-600);font-size:20px" aria-hidden="true"></i></div>
+        <div style="font-size:13px;font-weight:500;color:var(--color-text-primary);margin-bottom:6px">CS Dept Quality Objectives</div>
+        <div style="font-size:12px;color:var(--color-text-secondary);margin-bottom:14px">Do you confirm forwarding this finalized document to the Office of the President for signature?</div>
+        <div class="form-row"><label class="label">IQAO Notes (optional)</label><textarea class="input" rows="3" placeholder="Add review notes…" style="resize:none"></textarea></div>
+      </div>
+      <div class="modal-footer"><button class="btn btn-danger" onclick="showModal('returnModal');closeModal('reviewModal')"><i class="ti ti-arrow-back" aria-hidden="true"></i> Return for Revision</button><button class="btn btn-primary" onclick="closeModal('reviewModal');showModal('forwardModal')"><i class="ti ti-send" aria-hidden="true"></i> Forward to President</button></div>
+    </div>
+  </div>
+
+  <div id="forwardModal" class="modal-wrap" style="min-height:680px">
+    <div class="modal">
+      <div class="modal-header"><span style="font-size:14px;font-weight:500;color:var(--color-text-primary)">Confirm Forward</span><i class="ti ti-x" style="cursor:pointer;font-size:18px" onclick="closeModal('forwardModal')" aria-label="Close"></i></div>
+      <div class="modal-body" style="text-align:center">
+        <div style="width:48px;height:48px;border-radius:50%;background:#dcfce7;display:flex;align-items:center;justify-content:center;margin:0 auto 12px;font-size:22px"><i class="ti ti-circle-check" style="color:#16a34a" aria-hidden="true"></i></div>
+        <div style="font-size:13px;color:var(--color-text-secondary)">Do you confirm forwarding this finalized document to the <strong>Office of the President</strong> for signature?</div>
+      </div>
+      <div class="modal-footer"><button class="btn btn-outline" onclick="closeModal('forwardModal')">Cancel</button><button class="btn btn-gold" onclick="closeModal('forwardModal')"><i class="ti ti-send" aria-hidden="true"></i> Yes, Forward</button></div>
+    </div>
+  </div>
+
+  <div id="returnModal" class="modal-wrap" style="min-height:680px">
+    <div class="modal">
+      <div class="modal-header"><span style="font-size:14px;font-weight:500;color:var(--color-text-primary)">Return for Revision</span><i class="ti ti-x" style="cursor:pointer;font-size:18px" onclick="closeModal('returnModal')" aria-label="Close"></i></div>
+      <div class="modal-body">
+        <div style="font-size:12px;color:var(--color-text-secondary);margin-bottom:12px">Please provide revision notes so the Process Owner knows what to fix.</div>
+        <div class="form-row"><label class="label">Revision Notes *</label><textarea class="input" rows="4" placeholder="Describe the required revisions in detail…" style="resize:none"></textarea></div>
+      </div>
+      <div class="modal-footer"><button class="btn btn-outline" onclick="closeModal('returnModal')">Cancel</button><button class="btn btn-danger" onclick="closeModal('returnModal')"><i class="ti ti-arrow-back" aria-hidden="true"></i> Return Document</button></div>
+    </div>
+  </div>
+
+  <div id="newUserModal" class="modal-wrap" style="min-height:680px">
+    <div class="modal">
+      <div class="modal-header"><span style="font-size:14px;font-weight:500;color:var(--color-text-primary)">Add New User</span><i class="ti ti-x" style="cursor:pointer;font-size:18px" onclick="closeModal('newUserModal')" aria-label="Close"></i></div>
+      <div class="modal-body">
+        <div class="form-row"><label class="label">Full Name</label><input class="input" placeholder="Full name"></div>
+        <div class="form-row"><label class="label">University Email</label><input class="input" type="email" placeholder="name@university.edu.ph"></div>
+        <div class="form-row"><label class="label">Role</label><select class="input"><option>process_owner</option><option>division_chief</option><option>iqao</option><option>president</option></select></div>
+        <div class="form-row"><label class="label">Department</label><input class="input" placeholder="Department"></div>
+        <div class="form-row"><label class="label">Initial Password</label><input class="input" type="password" placeholder="Temporary password"></div>
+      </div>
+      <div class="modal-footer"><button class="btn btn-outline" onclick="closeModal('newUserModal')">Cancel</button><button class="btn btn-primary" onclick="closeModal('newUserModal')"><i class="ti ti-user-plus" aria-hidden="true"></i> Create Account</button></div>
+    </div>
+  </div>
+
+  <div id="notifModal" class="modal-wrap" style="min-height:680px">
+    <div class="modal" style="max-width:380px">
+      <div class="modal-header"><span style="font-size:14px;font-weight:500">Notifications</span><i class="ti ti-x" style="cursor:pointer;font-size:18px" onclick="closeModal('notifModal')" aria-label="Close"></i></div>
+      <div style="padding:8px 16px">
+        <div class="notif-item"><div class="notif-icon" style="background:#fdf0d0"><i class="ti ti-file-check" style="color:var(--gold-600)" aria-hidden="true"></i></div><div><div class="notif-text">CS Dept Quality Objectives forwarded</div><div class="notif-meta">2 hours ago</div></div></div>
+        <div class="notif-item"><div class="notif-icon" style="background:#fee2e2"><i class="ti ti-alert-circle" style="color:#dc2626" aria-hidden="true"></i></div><div><div class="notif-text">Evidence upload deadline in 3 days</div><div class="notif-meta">Yesterday</div></div></div>
+        <div class="notif-item"><div class="notif-icon" style="background:#dcfce7"><i class="ti ti-check" style="color:#16a34a" aria-hidden="true"></i></div><div><div class="notif-text">Engineering Objectives approved</div><div class="notif-meta">2 days ago</div></div></div>
+      </div>
+    </div>
+  </div>
+
+  <div id="uploadModal" class="modal-wrap" style="min-height:680px">
+    <div class="modal">
+      <div class="modal-header"><span style="font-size:14px;font-weight:500">Upload Evidence</span><i class="ti ti-x" style="cursor:pointer;font-size:18px" onclick="closeModal('uploadModal')" aria-label="Close"></i></div>
+      <div class="modal-body">
+        <div class="evidence-drop" style="margin-bottom:12px"><i class="ti ti-cloud-upload" style="font-size:32px;display:block;margin-bottom:8px;color:var(--color-text-tertiary)" aria-hidden="true"></i><div>Click to browse files</div><div style="font-size:11px;margin-top:4px">Max 25MB per file · PDF, JPG, PNG, MP4, DOCX</div></div>
+      </div>
+      <div class="modal-footer"><button class="btn btn-outline" onclick="closeModal('uploadModal')">Cancel</button><button class="btn btn-primary" onclick="closeModal('uploadModal')"><i class="ti ti-upload" aria-hidden="true"></i> Upload Files</button></div>
+    </div>
+  </div>
+
+</div>
+
+<script>
+const pageTitles={dashboard:{title:'Dashboard',sub:'Overview — Academic Year 2025–2026'},documents:{title:'Documents',sub:'Manage all tactical plan documents'},objectives:{title:'Quality Objectives',sub:'CS Dept — AY 2025–2026'},evidence:{title:'Evidence Management',sub:'Upload and track supporting evidence'},analytics:{title:'Analytics',sub:'Real-time performance monitoring'},audit:{title:'Audit Trail',sub:'Complete history — CS Dept Quality Objectives'},users:{title:'User Management',sub:'IQAO Admin — Manage accounts'},notifications:{title:'Notifications',sub:'All system notifications'},settings:{title:'System Settings',sub:'IQAO Admin — Deadlines & configuration'}};
+
+function showPage(id,el){
+  document.querySelectorAll('.page').forEach(p=>p.classList.remove('active'));
+  document.querySelectorAll('.nav-item').forEach(n=>n.classList.remove('active'));
+  const p=document.getElementById('page-'+id);
+  if(p)p.classList.add('active');
+  if(el)el.classList.add('active');
+  const info=pageTitles[id];
+  if(info){document.getElementById('pageTitle').textContent=info.title;document.getElementById('pageSub').textContent=info.sub;}
+}
+
+function showModal(id){document.getElementById(id).style.display='flex';}
+function closeModal(id){document.getElementById(id).style.display='none';}
+
+function doLogin(){
+  const email=document.getElementById('loginEmail').value;
+  let role='IQAO';
+  if(email.includes('president'))role='President';
+  else if(email.includes('dc.'))role='Division Chief';
+  else if(email.includes('po.'))role='Process Owner';
+  document.querySelector('.user-name').textContent=role+' Account';
+  document.querySelector('.user-role').textContent=role;
+  document.querySelector('.user-avatar').textContent=role.charAt(0)+(role.split(' ')[1]||'').charAt(0);
+  document.querySelector('.sidebar-logo-sub').textContent=role+' — AY 2025–2026';
+  document.getElementById('loginScreen').style.display='none';
+}
+
+function setDemo(email,role){
+  document.getElementById('loginEmail').value=email;
+}
+
+function showLogin(){document.getElementById('loginScreen').style.display='flex';}
+
+function cycleTag(btn,type){
+  const row=btn.closest('.tag-select');
+  row.querySelectorAll('.tag-btn').forEach(b=>{b.className='tag-btn';});
+  if(type==='done')btn.className='tag-btn active-done';
+  else if(type==='ongoing')btn.className='tag-btn active-ongoing';
+  else btn.className='tag-btn active-not';
+}
+</script>
